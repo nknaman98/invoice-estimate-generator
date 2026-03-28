@@ -5,6 +5,7 @@ import { IInvoice, IInvoiceLineItem, IInvoiceRecipient, IInvoiceSender } from '@
 interface UseInvoiceHookReturn extends IInvoiceContext {
   reset: () => void;
   handleChangeLineItem: (index: number, property: keyof IInvoiceLineItem, value: string) => void;
+  patchLineItem: (index: number, patch: Partial<IInvoiceLineItem>) => void;
   append: (newLineItem: IInvoiceLineItem) => void;
   remove: (index: number) => void;
   updateRecipient: (recipient: IInvoiceRecipient) => void;
@@ -58,6 +59,21 @@ export const useInvoice = (): UseInvoiceHookReturn => {
     };
 
     setInvoice({ ...invoice, items: updateInvoiceItems(invoice.items, index, selectedItem) });
+  };
+
+  /**
+   * Patch multiple fields of a line item atomically.
+   */
+  const patchLineItem = (index: number, patch: Partial<IInvoiceLineItem>): void => {
+    const { items } = invoice;
+    setInvoice({
+      ...invoice,
+      items: [
+        ...items.slice(0, index),
+        { ...items[index], ...patch },
+        ...items.slice(index + 1),
+      ],
+    });
   };
 
   /**
@@ -129,12 +145,12 @@ export const useInvoice = (): UseInvoiceHookReturn => {
     setInvoice,
     reset,
     handleChangeLineItem,
+    patchLineItem,
     append,
     remove,
     updateRecipient,
     updateTaxRate,
     updateSender,
-
     updateLogo,
   };
 };

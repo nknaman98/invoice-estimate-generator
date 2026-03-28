@@ -1,25 +1,29 @@
-import { ChangeEvent, FC } from 'react';
+import { ChangeEvent, FC, MouseEvent, useState } from 'react';
 
 // Mui components.
+import Autocomplete from '@mui/material/Autocomplete';
 import Tooltip from '@mui/material/Tooltip';
 import Fab from '@mui/material/Fab';
 import MuiTypography from '@mui/material/Typography';
+import MuiTextField from '@mui/material/TextField';
+import Popover from '@mui/material/Popover';
+import IconButton from '@mui/material/IconButton';
+import MuiBox from '@mui/material/Box';
 
 // Mui icons.
 import CloseIcon from '@mui/icons-material/Close';
+import GridOnIcon from '@mui/icons-material/GridOn';
 
 // Base components.
 import { Box, Typography, EditableText } from '@/components/base';
 
 // Hooks.
 import { useGenerator } from '@/hooks/useGenerator';
-
-// Utilities.
-// import { formatRupiah } from '@/utils/currency';
+import { useInvoice } from '@/hooks';
+import { useItems } from '@/hooks/useItems';
 
 // Interfaces
-import { IInvoiceLineItem } from '@/interfaces/invoice';
-import { useInvoice } from '@/hooks';
+import type { IInvoiceLineItem } from '@/interfaces/invoice';
 
 // Utils
 import { calculateAmount } from '@/utils/invoice';
@@ -44,21 +48,48 @@ interface Props {
   dispatchAlert: (item: IInvoiceLineItem) => void;
 }
 
-const IInvoiceLineItem: FC<Props> = ({ item, index, lastItem, onChange, dispatchAlert }) => {
+const InvoiceLineItem: FC<Props> = ({ item, index, lastItem, onChange, dispatchAlert }) => {
   const { editable } = useGenerator();
-  const { remove } = useInvoice();
+  const { remove, patchLineItem } = useInvoice();
+  const { items: masterItems } = useItems();
+  const [dimAnchor, setDimAnchor] = useState<HTMLElement | null>(null);
+  const [localLength, setLocalLength] = useState('');
+  const [localBreadth, setLocalBreadth] = useState('');
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
     onChange(index, e.target.name as keyof IInvoiceLineItem, e.target.value);
   };
 
-  /**
-   * Handle remove item.
-   */
   const handleRemoveItem = (): void => {
     remove(index);
     dispatchAlert(item);
   };
+
+  const openDimPopover = (e: MouseEvent<HTMLElement>): void => {
+    setLocalLength(item.length || '');
+    setLocalBreadth(item.breadth || '');
+    setDimAnchor(e.currentTarget);
+  };
+
+  const closeDimPopover = (): void => {
+    setDimAnchor(null);
+    const l = parseFloat(localLength);
+    const b = parseFloat(localBreadth);
+    if (localLength || localBreadth) {
+      const computedQty = l && b ? String(parseFloat((l * b).toFixed(6))) : item.quantity;
+      patchLineItem(index, {
+        length: localLength,
+        breadth: localBreadth,
+        quantity: computedQty,
+      });
+    }
+  };
+
+  const hasDimensions = Boolean(item.length && item.breadth);
+  const computedPopoverQty =
+    localLength && localBreadth
+      ? parseFloat((parseFloat(localLength) * parseFloat(localBreadth)).toFixed(6))
+      : null;
 
   return (
     <Box
@@ -79,28 +110,143 @@ const IInvoiceLineItem: FC<Props> = ({ item, index, lastItem, onChange, dispatch
         },
       }}
     >
-      <Box style={{ width: '55%', ...colStyles }}>
-        <EditableText
-          name="description"
-          multiline
-          minRows={1}
-          maxRows={3}
-          value={item.description}
-          onChange={handleChange}
-        />
-      </Box>
+      {/* Item Code */}
       <Box style={{ width: '10%', ...colStyles }}>
-        <EditableText
-          style={{ ...textStyles }}
-          type="number"
-          name="quantity"
-          value={item.quantity}
-          onChange={handleChange}
-        />
+        <EditableText name="itemCode" value={item.itemCode || ''} onChange={handleChange} />
       </Box>
+
+      {/* Description — Autocomplete in edit mode, PDF text in preview */}
+      <Box style={{ width: '45%', ...colStyles }}>
+        {editable ? (
+          <Autocomplete
+            freeSolo
+            size="small"
+            options={masterItems}
+            getOptionLabel={(option) =>
+              typeof option === 'string' ? option : option.item_description
+            }
+            inputValue={item.description}
+            onInputChange={(_, newValue) => {
+              onChange(index, 'description', newValue);
+            }}
+            onChange={(_, selected) => {
+              if (selected && typeof selected !== 'string') {
+                patchLineItem(index, {
+                  description: selected.item_description,
+                  rate: String(selected.rate),
+                  itemCode: String(selected.item_code),
+                });
+              }
+            }}
+            renderOption={(props, option) => (
+              <li {...props} key={option.item_code}>
+                <MuiBox sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', gap: 2 }}>
+                  <span>{option.item_description}</span>
+                  <MuiTypography variant="caption" color="text.secondary">
+                    ₹{option.rate.toFixed(2)}
+                  </MuiTypography>
+                </MuiBox>
+              </li>
+            )}
+            renderInput={(params) => (
+              <MuiTextField
+                {...params}
+                variant="outlined"
+                placeholder="Type or select an item…"
+                sx={{
+                  width: '95%',
+                  '& .MuiOutlinedInput-root': {
+                    padding: '0 9px 0 0 !important',
+                    '& fieldset': { border: '1px solid transparent' },
+                    '&:hover fieldset': { border: '1px solid #bed1e4' },
+                    '&.Mui-focused fieldset': { border: '1px solid #bed1e4' },
+                    '&:hover': { backgroundColor: '#dbeeff' },
+                    '&.Mui-focused': { backgroundColor: '#dbeeff' },
+                  },
+                  '& .MuiInputBase-input': { padding: '2.4px 4px 2.4px 8px !important', fontSize: '0.875rem' },
+                }}
+              />
+            )}
+          />
+        ) : (
+          <EditableText
+            name="description"
+            multiline
+            minRows={1}
+            maxRows={3}
+            value={item.description}
+            onChange={handleChange}
+          />
+        )}
+      </Box>
+
+      {/* Qty with optional dimension popover */}
+      <Box style={{ width: '10%', ...colStyles }}>
+        {editable ? (
+          <MuiBox sx={{ display: 'flex', alignItems: 'center', ml: '12px' }}>
+            <MuiTypography variant="body2" sx={{ minWidth: 28, fontSize: 13 }}>
+              {hasDimensions ? `${item.length}×${item.breadth}` : item.quantity}
+            </MuiTypography>
+            <Tooltip title="Set dimensions (Length × Breadth)">
+              <IconButton size="small" onClick={openDimPopover} sx={{ p: 0.3, ml: 0.3 }}>
+                <GridOnIcon sx={{ fontSize: 14, color: hasDimensions ? 'primary.main' : 'text.secondary' }} />
+              </IconButton>
+            </Tooltip>
+          </MuiBox>
+        ) : (
+          <Typography style={{ ...textStyles }}>{item.quantity}</Typography>
+        )}
+
+        <Popover
+          open={Boolean(dimAnchor)}
+          anchorEl={dimAnchor}
+          onClose={closeDimPopover}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        >
+          <MuiBox sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5, minWidth: 240 }}>
+            <MuiTypography variant="subtitle2" fontWeight={600}>
+              Dimensions — Qty = L × B
+            </MuiTypography>
+            <MuiBox sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <MuiTextField
+                label="Length"
+                size="small"
+                type="number"
+                value={localLength}
+                onChange={(e) => setLocalLength(e.target.value)}
+                sx={{ width: 100 }}
+                inputProps={{ min: 0 }}
+              />
+              <MuiTypography sx={{ fontWeight: 600 }}>×</MuiTypography>
+              <MuiTextField
+                label="Breadth"
+                size="small"
+                type="number"
+                value={localBreadth}
+                onChange={(e) => setLocalBreadth(e.target.value)}
+                sx={{ width: 100 }}
+                inputProps={{ min: 0 }}
+              />
+            </MuiBox>
+            {computedPopoverQty !== null && (
+              <MuiTypography variant="body2" color="text.secondary">
+                Qty = {computedPopoverQty}
+              </MuiTypography>
+            )}
+            <MuiTypography variant="caption" color="text.secondary">
+              Close to apply. Clear both fields to enter qty manually.
+            </MuiTypography>
+          </MuiBox>
+        </Popover>
+      </Box>
+
+      {/* Rate */}
       <Box style={{ width: '15%', ...colStyles }}>
         <EditableText style={{ ...textStyles }} type="number" name="rate" value={item.rate} onChange={handleChange} />
       </Box>
+
+      {/* Amount */}
       <Box style={{ width: '20%', ...colStyles }}>
         <Typography style={{ ...textStyles }}>{calculateAmount(item.quantity, item.rate)}</Typography>
       </Box>
@@ -130,7 +276,6 @@ const IInvoiceLineItem: FC<Props> = ({ item, index, lastItem, onChange, dispatch
             },
           }}
         >
-          {/* Remove button */}
           <Tooltip title="Remove item" placement="top">
             <>
               <CloseIcon sx={{ fontSize: 20 }} />
@@ -148,4 +293,4 @@ const IInvoiceLineItem: FC<Props> = ({ item, index, lastItem, onChange, dispatch
   );
 };
 
-export default IInvoiceLineItem;
+export default InvoiceLineItem;

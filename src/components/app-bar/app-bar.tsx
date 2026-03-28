@@ -1,14 +1,23 @@
 import { FC, useEffect, useState } from 'react';
 
 // Mui components.
-import { AppBar as MuiAppBar, Container, IconButton, Typography, Box } from '@mui/material';
+import { AppBar as MuiAppBar, Button, Container, IconButton, Typography, Box } from '@mui/material';
+
+// Router.
+import { Link as RouterLink, useLocation } from 'react-router-dom';
 
 // Config.
 import { AppConfig } from '@/config';
 import { grey } from '@mui/material/colors';
 
+const NAV_LINKS = [
+  { label: 'Invoice Generator', to: '/generator' },
+  { label: 'Item Master', to: '/item-master' },
+];
+
 const AppBar: FC = () => {
   const [zIndex, setZIndex] = useState<number>(3);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     document.addEventListener('scroll', () => {
@@ -30,7 +39,25 @@ const AppBar: FC = () => {
           </Typography>
           <Typography sx={{ color: grey[100] }}>{AppConfig.appDescription}</Typography>
         </Box>
-        <Box sx={{ ml: 'auto' }}>
+        <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 1 }}>
+          {NAV_LINKS.map((link) => (
+            <Button
+              key={link.to}
+              component={RouterLink}
+              to={link.to}
+              size="small"
+              sx={{
+                color: '#fff',
+                fontWeight: pathname === link.to ? 700 : 400,
+                borderBottom: pathname === link.to ? '2px solid #fff' : '2px solid transparent',
+                borderRadius: 0,
+                px: 1,
+                '&:hover': { backgroundColor: 'rgba(255,255,255,0.12)' },
+              }}
+            >
+              {link.label}
+            </Button>
+          ))}
           <a href={AppConfig.appRepo} target="_blank">
             <IconButton>
               <svg fill="#fff" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" width="30px" height="30px">

@@ -6,8 +6,11 @@ export interface IInvoiceRecipient extends IPerson, ICompany {}
 export interface IInvoiceSender extends IPerson, ICompany {}
 
 export interface IInvoiceLineItem {
+  itemCode?: string;
   description: string;
   quantity: string;
+  length?: string;
+  breadth?: string;
   rate: string;
   tax?: string;
 }

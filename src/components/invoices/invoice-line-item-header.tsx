@@ -38,14 +38,12 @@ const InvoiceItemHeader: FC = () => {
       }}
     >
       <>
-        <Box style={{ width: '55%', ...colStyles }}>
-          <Typography
-            style={{
-              fontWeight: 600,
-            }}
-          >
-            {'Item Description'}
-          </Typography>
+        <Box style={{ width: '10%', ...colStyles }}>
+          <Typography style={{ fontWeight: 600 }}>{'Item Code'}</Typography>
+        </Box>
+        <Box style={{ width: '45%', ...colStyles }}>
+          {renderDivider}
+          <Typography style={{ fontWeight: 600, marginLeft: '12px' }}>{'Item Description'}</Typography>
         </Box>
         <Box style={{ width: '10%', ...colStyles }}>
           {renderDivider}

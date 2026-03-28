@@ -24,6 +24,7 @@ const AddInvoiceItem: FC = () => {
 
   const handleAddNewLine = (): void => {
     append({
+      itemCode: '',
       description: '',
       quantity: '1',
       rate: '0',
