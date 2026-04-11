@@ -7,12 +7,12 @@ export interface IInvoiceSender extends IPerson, ICompany {}
 
 export interface IInvoiceLineItem {
   itemCode?: string;
+  location?: string;
   description: string;
+  width?: string;
+  height?: string;
   quantity: string;
-  length?: string;
-  breadth?: string;
   rate: string;
-  tax?: string;
 }
 
 export interface IInvoicePaymentInfo {

@@ -63,7 +63,7 @@ const InvoiceSummary: FC<Props> = ({ subTotal, taxRate, saleTax }) => {
           </Typography>
         </Box>
         <Box style={{ width: '38%', ...colStyles }}>
-          <Typography style={{ fontWeight: 600 }}>{subTotal}</Typography>
+          <Typography style={{ fontWeight: 600 }}>{subTotal.toFixed(2)}</Typography>
         </Box>
       </Box>
 
@@ -108,7 +108,7 @@ const InvoiceSummary: FC<Props> = ({ subTotal, taxRate, saleTax }) => {
           </Box>
         </Box>
         <Box style={{ width: '38%', ...colStyles }}>
-          <Typography style={{ fontWeight: 600 }}>{Number(saleTax)}</Typography>
+          <Typography style={{ fontWeight: 600 }}>{Number(saleTax).toFixed(2)}</Typography>
         </Box>
       </Box>
 

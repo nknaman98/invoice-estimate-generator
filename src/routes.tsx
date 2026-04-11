@@ -1,5 +1,5 @@
 // Screens.
-import { HomeScreen, InvoiceGeneratorScreen, ItemMasterScreen } from '@/screens';
+import { HomeScreen, InvoiceGeneratorScreen, ItemMasterScreen, LocationMasterScreen } from '@/screens';
 
 // Interfaces.
 import type { RouteObject } from 'react-router-dom';
@@ -17,6 +17,10 @@ const routes = (): Array<RouteObject> => [
   {
     path: '/item-master',
     element: <ItemMasterScreen />,
+  },
+  {
+    path: '/location-master',
+    element: <LocationMasterScreen />,
   },
 ];
 

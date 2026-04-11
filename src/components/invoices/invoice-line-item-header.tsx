@@ -15,12 +15,23 @@ const colStyles = {
   justifyContent: 'center',
 };
 
+const COLUMNS = [
+  { label: '#',           width: '3%',  ml: false },
+  { label: 'Location',    width: '12%', ml: true  },
+  { label: 'Description', width: '30%', ml: true  },
+  { label: 'Width',       width: '8%',  ml: true  },
+  { label: 'Height',      width: '8%',  ml: true  },
+  { label: 'Qty',         width: '9%',  ml: true  },
+  { label: 'Rate',        width: '13%', ml: true  },
+  { label: 'Amount',      width: '17%', ml: true  },
+];
+
+const renderDivider: ReactElement = (
+  <Box style={{ width: '1px', height: 12, backgroundColor: '#dfe5ec', position: 'absolute', left: 0 }} />
+);
+
 const InvoiceItemHeader: FC = () => {
   const { editable } = useGenerator();
-
-  const renderDivider: ReactElement = (
-    <Box style={{ width: '1px', height: 12, backgroundColor: '#dfe5ec', position: 'absolute', left: 0 }} />
-  );
 
   return (
     <Box
@@ -33,31 +44,18 @@ const InvoiceItemHeader: FC = () => {
         borderTopLeftRadius: 3,
         justifyContent: 'flex-start',
         backgroundColor: '#EEF6FE',
-        padding: '6px 16px',
-        minHeight: editable ? '48px' : '34px',
+        padding: '4px 10px',
+        minHeight: editable ? '36px' : '28px',
       }}
     >
-      <>
-        <Box style={{ width: '10%', ...colStyles }}>
-          <Typography style={{ fontWeight: 600 }}>{'Item Code'}</Typography>
+      {COLUMNS.map((col) => (
+        <Box key={col.label} style={{ width: col.width, ...colStyles }}>
+          {col.ml && renderDivider}
+          <Typography style={{ fontWeight: 600, marginLeft: col.ml ? '12px' : 0, fontSize: 12 }}>
+            {col.label}
+          </Typography>
         </Box>
-        <Box style={{ width: '45%', ...colStyles }}>
-          {renderDivider}
-          <Typography style={{ fontWeight: 600, marginLeft: '12px' }}>{'Item Description'}</Typography>
-        </Box>
-        <Box style={{ width: '10%', ...colStyles }}>
-          {renderDivider}
-          <Typography style={{ fontWeight: 600, marginLeft: '12px' }}>{'Qty'}</Typography>
-        </Box>
-        <Box style={{ width: '15%', ...colStyles }}>
-          {renderDivider}
-          <Typography style={{ fontWeight: 600, marginLeft: '12px' }}>{'Rate'}</Typography>
-        </Box>
-        <Box style={{ width: '20%', ...colStyles }}>
-          {renderDivider}
-          <Typography style={{ fontWeight: 600, marginLeft: '12px' }}>{'Amount'}</Typography>
-        </Box>
-      </>
+      ))}
     </Box>
   );
 };

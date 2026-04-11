@@ -13,6 +13,7 @@ import { grey } from '@mui/material/colors';
 const NAV_LINKS = [
   { label: 'Invoice Generator', to: '/generator' },
   { label: 'Item Master', to: '/item-master' },
+  { label: 'Location Master', to: '/location-master' },
 ];
 
 const AppBar: FC = () => {

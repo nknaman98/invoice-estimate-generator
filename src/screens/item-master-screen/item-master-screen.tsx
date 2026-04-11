@@ -1,4 +1,5 @@
-import { FC, useEffect, useState, ChangeEvent } from 'react';
+import { FC, useEffect, useRef, useState, ChangeEvent } from 'react';
+import * as XLSX from 'xlsx';
 
 // MUI components
 import {
@@ -25,6 +26,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
 import CloseIcon from '@mui/icons-material/Close';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
 
 // Layout
 import Layout from '@/components/layout/layout';
@@ -40,7 +42,9 @@ const ItemMasterScreen: FC = () => {
   const [editingCode, setEditingCode] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchItems = async (): Promise<void> => {
     setLoading(true);
@@ -116,15 +120,74 @@ const ItemMasterScreen: FC = () => {
     }
   };
 
+  const handleExcelUpload = async (e: ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    // Reset so the same file can be re-uploaded
+    e.target.value = '';
+
+    setUploading(true);
+    try {
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data);
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows: Record<string, unknown>[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+      // Normalise column names: accept "item_description"/"Item Description"/"description" etc.
+      const normalise = (key: string): string => key.toLowerCase().replace(/[\s_]/g, '');
+      const payload = rows
+        .map((row) => {
+          const keys = Object.keys(row);
+          const descKey = keys.find((k) => normalise(k) === 'itemdescription' || normalise(k) === 'description');
+          const rateKey = keys.find((k) => normalise(k) === 'rate');
+          const desc = descKey ? String(row[descKey]).trim() : '';
+          const rate = rateKey ? parseFloat(String(row[rateKey])) : NaN;
+          return { item_description: desc, rate };
+        })
+        .filter((r) => r.item_description && !isNaN(r.rate) && r.rate > 0);
+
+      if (payload.length === 0) {
+        showAlert('error', 'No valid rows found. Expected columns: "Item Description" and "Rate".');
+        return;
+      }
+
+      const result = await itemApi.bulkUpsert(payload);
+      const msg = `Done — ${result.created} added, ${result.updated} updated.${result.errors.length ? ` ${result.errors.length} error(s).` : ''}`;
+      showAlert(result.errors.length ? 'error' : 'success', msg);
+      await fetchItems();
+    } catch (e: any) {
+      showAlert('error', e.message ?? 'Failed to process Excel file.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
     <Layout>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" fontWeight={700} color="primary.contrastText">
-          Item Master
-        </Typography>
-        <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.75)', mt: 0.5 }}>
-          Manage your reusable invoice items
-        </Typography>
+      <Box sx={{ mb: 3, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+        <Box>
+          <Typography variant="h4" fontWeight={700} color="primary.contrastText">
+            Item Master
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.75)', mt: 0.5 }}>
+            Manage your reusable invoice items
+          </Typography>
+        </Box>
+        <Tooltip title="Upload Excel (.xlsx / .xls) — columns: 'Item Description', 'Rate'">
+          <span>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={uploading ? <CircularProgress size={14} color="inherit" /> : <UploadFileIcon />}
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              sx={{ color: '#fff', borderColor: 'rgba(255,255,255,0.6)', '&:hover': { borderColor: '#fff', backgroundColor: 'rgba(255,255,255,0.1)' } }}
+            >
+              Upload Excel
+            </Button>
+          </span>
+        </Tooltip>
+        <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={handleExcelUpload} />
       </Box>
 
       {/* Form */}

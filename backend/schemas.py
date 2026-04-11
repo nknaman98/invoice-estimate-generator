@@ -32,3 +32,27 @@ class Item(ItemBase):
     item_code: int
 
     model_config = {"from_attributes": True}
+
+
+class BulkUpsertResult(BaseModel):
+    created: int
+    updated: int
+    errors: list[str]
+
+
+class LocationBase(BaseModel):
+    location_name: str
+
+
+class LocationCreate(LocationBase):
+    pass
+
+
+class LocationUpdate(LocationBase):
+    pass
+
+
+class Location(LocationBase):
+    location_id: int
+
+    model_config = {"from_attributes": True}

@@ -9,6 +9,12 @@ export interface ItemPayload {
   rate: number;
 }
 
+export interface BulkUpsertResult {
+  created: number;
+  updated: number;
+  errors: string[];
+}
+
 const BASE_URL = 'http://localhost:8000/api';
 
 export const itemApi = {
@@ -47,5 +53,15 @@ export const itemApi = {
   delete: async (itemCode: number): Promise<void> => {
     const res = await fetch(`${BASE_URL}/items/${itemCode}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete item');
+  },
+
+  bulkUpsert: async (items: ItemPayload[]): Promise<BulkUpsertResult> => {
+    const res = await fetch(`${BASE_URL}/items/bulk-upsert`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(items),
+    });
+    if (!res.ok) throw new Error('Bulk upsert failed');
+    return res.json();
   },
 };

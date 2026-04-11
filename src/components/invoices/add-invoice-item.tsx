@@ -16,15 +16,17 @@ import { useInvoice } from '@/hooks';
 
 const AddInvoiceItem: FC = () => {
   const dispatch = useDispatch();
-  const { append } = useInvoice();
+  const { append, invoice } = useInvoice();
   const { editable } = useGenerator();
 
   // Mui theme.
   const { palette } = useTheme();
 
   const handleAddNewLine = (): void => {
+    const lastItem = invoice.items[invoice.items.length - 1];
     append({
       itemCode: '',
+      location: lastItem?.location || '',
       description: '',
       quantity: '1',
       rate: '0',
