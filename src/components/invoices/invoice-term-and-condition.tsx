@@ -31,14 +31,18 @@ const InvoiceTermAndConditions: FC<Props> = ({ terms }) => {
         <EditableText
           sx={{ width: '100%' }}
           multiline
-          minRows={2}
-          maxRows={5}
+          minRows={4}
+          maxRows={20}
           name="quantity"
           value={terms}
           onChange={handleChange}
         />
       ) : (
-        <Typography variant="subtitle1">{terms}</Typography>
+        <>
+          {terms.split('\n').map((line, i) => (
+            <Typography key={i} variant="subtitle1">{line || ' '}</Typography>
+          ))}
+        </>
       )}
     </Box>
   );

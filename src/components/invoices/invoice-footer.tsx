@@ -16,15 +16,14 @@ const InvoiceFooter: FC<Props> = ({ message }) => {
 
   return (
     <Box
-      fixed
       style={{
         textAlign: 'center',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'flex-end',
-
+        justifyContent: 'center',
         backgroundColor: String(palette.primary?.main),
         padding: '10px 0',
+        marginTop: editable ? '0' : '20px',
       }}
     >
       <Typography variant="subtitle1" style={{ color: String(palette.primary?.contrastText) }}>

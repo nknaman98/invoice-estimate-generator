@@ -13,15 +13,16 @@ import { useGenerator } from '@/hooks/useGenerator';
 import { createSpacing } from '@/utils';
 
 // Interfaces.
-import { IInvoiceRecipient } from '@/interfaces/invoice';
+import { DocumentType, IInvoiceRecipient } from '@/interfaces/invoice';
 import InvoiceEditableContentNoData from './invoice-editable/invoice-editable-content-no-data';
 
 interface Props {
   recipient: IInvoiceRecipient;
+  documentType?: DocumentType;
   handleOpenDialog?: () => void;
 }
 
-const InvoiceRecipient: FC<Props> = ({ recipient, handleOpenDialog }) => {
+const InvoiceRecipient: FC<Props> = ({ recipient, documentType = 'invoice', handleOpenDialog }) => {
   const { editable } = useGenerator();
 
   const checkProperties = (obj: Record<string, string>): any => {
@@ -38,7 +39,7 @@ const InvoiceRecipient: FC<Props> = ({ recipient, handleOpenDialog }) => {
   return (
     <EditableAreaWrapper>
       <Box style={{ position: 'relative', zIndex: 1 }} onClick={handleOpenDialog as () => void}>
-        <SectionTitle>BILLED TO :</SectionTitle>
+        <SectionTitle>{documentType === 'quotation' ? 'QUOTED TO :' : 'BILLED TO :'}</SectionTitle>
         {hasRecipient() ? (
           <>
             {recipient.companyName && (

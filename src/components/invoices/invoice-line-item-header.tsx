@@ -35,6 +35,7 @@ const InvoiceItemHeader: FC = () => {
 
   return (
     <Box
+      fixed={!editable}
       style={{
         width: '100%',
         display: 'flex',

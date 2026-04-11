@@ -64,6 +64,7 @@ const baseConfig = {
   resolve: {
     alias: {
       '@': join(rootDir, '/src'),
+      'process/browser': require.resolve('process/browser'),
     },
     extensions: ['.tsx', '.ts', '.js', '.jsx'],
     fallback: {

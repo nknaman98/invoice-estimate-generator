@@ -21,8 +21,11 @@ export interface IInvoicePaymentInfo {
   bankAccount?: string;
 }
 
+export type DocumentType = 'invoice' | 'quotation';
+
 export interface IInvoice {
   fileName?: string;
+  documentType?: DocumentType;
   logo?: string;
   sender: IInvoiceSender;
   recipient: IInvoiceRecipient;

@@ -158,6 +158,7 @@ const InvoiceLineItem: FC<Props> = ({ item, index, lastItem, onChange, dispatchA
 
   return (
     <Box
+      wrap={false}
       style={{
         width: '100%',
         display: 'flex',

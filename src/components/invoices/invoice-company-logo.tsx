@@ -64,6 +64,29 @@ const Placeholder: FC<PlaceholderProps> = ({ hasLogo, children }) => {
   );
 };
 
+/**
+ * react-pdf does not support SVG images.
+ * Convert an SVG data-URL to a PNG data-URL via an off-screen canvas.
+ */
+const convertSvgToPng = (svgDataUrl: string): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const img = new window.Image();
+    img.onload = () => {
+      const w = img.naturalWidth || 400;
+      const h = img.naturalHeight || 200;
+      const canvas = document.createElement('canvas');
+      canvas.width = w * 2;   // 2× for crisp output
+      canvas.height = h * 2;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) { reject(new Error('Canvas context unavailable')); return; }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => reject(new Error('Failed to load SVG'));
+    img.src = svgDataUrl;
+  });
+};
+
 const InvoiceCompanyLogo: FC<Props> = ({ logo, onUploadImage }) => {
   const { editable } = useGenerator();
 
@@ -82,7 +105,15 @@ const InvoiceCompanyLogo: FC<Props> = ({ logo, onUploadImage }) => {
 
         reader.addEventListener('load', () => {
           if (typeof reader.result === 'string') {
-            onUploadImage(reader.result);
+            const result = reader.result;
+            if (result.startsWith('data:image/svg')) {
+              // Convert SVG → PNG so react-pdf can render it
+              convertSvgToPng(result)
+                .then(onUploadImage)
+                .catch(() => onUploadImage(result));
+            } else {
+              onUploadImage(result);
+            }
           }
         });
 

@@ -28,3 +28,4 @@ yarn-error.log*
 backend/__pycache__/
 backend/*.db
 backend/.env
+.vercel

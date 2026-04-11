@@ -11,6 +11,9 @@ import { useInvoice } from '@/hooks';
 // Date fns
 import { format } from 'date-fns';
 
+// Interfaces.
+import { DocumentType } from '@/interfaces/invoice';
+
 // Styles.
 const lineStyle = { display: 'flex', flexDirection: 'row', alignItems: 'center' };
 const textStyle = { fontWeight: 600 };
@@ -19,9 +22,11 @@ interface Props {
   invoiceNumber: string;
   date: string;
   due: string;
+  documentType?: DocumentType;
 }
 
-const InvoiceInfo: FC<Props> = ({ invoiceNumber, date, due }) => {
+const InvoiceInfo: FC<Props> = ({ invoiceNumber, date, due, documentType = 'invoice' }) => {
+  const isQuotation = documentType === 'quotation';
   const { editable } = useGenerator();
 
   const { invoice, setInvoice } = useInvoice();
@@ -37,7 +42,7 @@ const InvoiceInfo: FC<Props> = ({ invoiceNumber, date, due }) => {
   return (
     <Box style={{ backgroundColor: '#F7FBFF', borderRadius: 3, padding: editable ? '16px 20px' : '12px 16px' }}>
       <Box style={{ height: editable ? 26 : 20, ...lineStyle }}>
-        <Typography style={{ minWidth: editable ? '110px' : '80px', ...textStyle }}>Invoice No :</Typography>
+        <Typography style={{ minWidth: editable ? '110px' : '80px', ...textStyle }}>{isQuotation ? 'Quotation No :' : 'Invoice No :'}</Typography>
         {editable ? (
           <EditableText name="invoiceNumber" value={invoiceNumber} onChange={onChangeInvoiceNumber} />
         ) : (
@@ -45,7 +50,7 @@ const InvoiceInfo: FC<Props> = ({ invoiceNumber, date, due }) => {
         )}
       </Box>
       <Box style={{ height: editable ? 26 : 20, ...lineStyle }}>
-        <Typography style={{ minWidth: editable ? '110px' : '80px', ...textStyle }}>Invoice Date :</Typography>
+        <Typography style={{ minWidth: editable ? '110px' : '80px', ...textStyle }}>{isQuotation ? 'Quote Date :' : 'Invoice Date :'}</Typography>
         {editable ? (
           <EditableDatePicker label="Date" name="date" value={invoice.date} onChange={onChangeDate} />
         ) : (
@@ -53,7 +58,7 @@ const InvoiceInfo: FC<Props> = ({ invoiceNumber, date, due }) => {
         )}
       </Box>
       <Box style={{ height: editable ? 26 : 20, ...lineStyle }}>
-        <Typography style={{ minWidth: editable ? '110px' : '80px', ...textStyle }}>Due Date :</Typography>
+        <Typography style={{ minWidth: editable ? '110px' : '80px', ...textStyle }}>{isQuotation ? 'Valid Until :' : 'Due Date :'}</Typography>
         {editable ? (
           <EditableDatePicker label="Due date" name="due" value={String(invoice.due)} onChange={onChangeDate} />
         ) : (

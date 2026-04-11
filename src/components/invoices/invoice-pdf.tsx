@@ -1,7 +1,7 @@
 import { FC, useMemo } from 'react';
 
 // React Pdf.
-import { Font } from '@react-pdf/renderer';
+import { Font, Text as PDFText, View as PDFView } from '@react-pdf/renderer';
 
 // Mui components.
 import { Box } from '@/components/base';
@@ -27,7 +27,7 @@ import { useItems } from '@/hooks/useItems';
 import { useLocations } from '@/hooks/useLocations';
 
 // Interfaces.
-import { IInvoice, IInvoicePaymentInfo } from '@/interfaces/invoice';
+import { DocumentType, IInvoice, IInvoicePaymentInfo } from '@/interfaces/invoice';
 
 interface Props {
   invoice: IInvoice;
@@ -79,6 +79,7 @@ Font.register({
 const InvoicePdf: FC<Props> = ({ invoice }) => {
   const { items: masterItems } = useItems();
   const { locations } = useLocations();
+  const documentType: DocumentType = invoice.documentType || 'invoice';
   const subTotal = useMemo(() => {
     let subTotal = 0;
     invoice.items.forEach((i) => {
@@ -101,15 +102,15 @@ const InvoicePdf: FC<Props> = ({ invoice }) => {
     <Document>
       <Page>
         <Container>
-          <InvoiceTitle title="INVOICE" />
+          <InvoiceTitle title={documentType === 'quotation' ? 'QUOTATION' : 'INVOICE'} />
           <Box style={{ display: 'flex', flexDirection: 'row', marginBottom: '10px' }}>
             <Box style={{ display: 'flex', flex: 1, flexDirection: 'column', marginRight: '15px' }}>
               <InvoiceCompanyLogo logo={invoice.logo} onUploadImage={() => null} />
               <InvoiceSender from={invoice.sender} />
             </Box>
             <Box style={{ display: 'flex', flex: 1, flexDirection: 'column', marginLeft: '15px' }}>
-              <InvoiceRecipient recipient={invoice.recipient} />
-              <InvoiceInfo invoiceNumber={invoice.invoiceNumber} date={invoice.date} due={String(invoice.due)} />
+              <InvoiceRecipient recipient={invoice.recipient} documentType={documentType} />
+              <InvoiceInfo invoiceNumber={invoice.invoiceNumber} date={invoice.date} due={String(invoice.due)} documentType={documentType} />
             </Box>
           </Box>
           <Box style={{ marginBottom: '16px' }}>
@@ -142,13 +143,31 @@ const InvoicePdf: FC<Props> = ({ invoice }) => {
           </Box>
 
           {/* Invoice Term & Conditions */}
-          <Box style={{ display: 'flex', flexDirection: 'row', width: '70%', marginBottom: '20px' }}>
+          <Box style={{ display: 'flex', flexDirection: 'row', width: '100%', marginBottom: '20px' }}>
             <InvoiceTermAndConditions terms={String(invoice.terms)} />
           </Box>
         </Container>
 
         {/* Footer messages */}
         <InvoiceFooter message={invoice.footerMessages} />
+
+        {/* Page numbers — fixed so they appear on every page */}
+        <PDFView
+          fixed
+          style={{
+            position: 'absolute',
+            bottom: 10,
+            left: 0,
+            right: 0,
+            flexDirection: 'row',
+            justifyContent: 'center',
+          }}
+        >
+          <PDFText
+            style={{ fontSize: 9, color: '#aaa' }}
+            render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+          />
+        </PDFView>
       </Page>
     </Document>
   );

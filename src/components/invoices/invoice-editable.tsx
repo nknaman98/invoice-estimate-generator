@@ -2,6 +2,8 @@ import { FC, useMemo } from 'react';
 
 // Mui components.
 import { Box } from '@/components/base';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 // Base components.
 import { Document, Page, Container } from '@/components/base';
@@ -28,7 +30,7 @@ import { useItems } from '@/hooks/useItems';
 import { useLocations } from '@/hooks/useLocations';
 
 // Interfaces.
-import { IInvoiceLineItem, IInvoicePaymentInfo } from '@/interfaces/invoice';
+import { DocumentType, IInvoiceLineItem, IInvoicePaymentInfo } from '@/interfaces/invoice';
 import { useInvoice } from '@/hooks';
 import { useDispatch } from 'react-redux';
 import { app_setAlert } from '@/store/app/app-actions';
@@ -37,9 +39,15 @@ import { invoice_setDialogRecipient, invoice_setDialogSender } from '@/store/inv
 const InvoiceEditable: FC = () => {
   const dispatch = useDispatch();
   const { editable } = useGenerator();
-  const { invoice, handleChangeLineItem, updateLogo } = useInvoice();
+  const { invoice, setInvoice, handleChangeLineItem, updateLogo } = useInvoice();
   const { items: masterItems } = useItems();
   const { locations } = useLocations();
+
+  const documentType: DocumentType = invoice.documentType || 'invoice';
+
+  const handleDocumentTypeChange = (_: React.MouseEvent<HTMLElement>, value: DocumentType | null): void => {
+    if (value) setInvoice({ ...invoice, documentType: value });
+  };
 
   const subTotal = useMemo(() => {
     let subTotal = 0;
@@ -86,15 +94,29 @@ const InvoiceEditable: FC = () => {
         <DialogSender />
         <DialogRecipient />
         <Container>
-          <InvoiceTitle title="INVOICE" />
+          <Box style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '16px' }}>
+            <InvoiceTitle title={documentType === 'quotation' ? 'QUOTATION' : 'INVOICE'} />
+            {editable && (
+              <ToggleButtonGroup
+                value={documentType}
+                exclusive
+                onChange={handleDocumentTypeChange}
+                size="small"
+                sx={{ mb: '18px', height: 32, flexShrink: 0 }}
+              >
+                <ToggleButton value="invoice">Invoice</ToggleButton>
+                <ToggleButton value="quotation">Quotation</ToggleButton>
+              </ToggleButtonGroup>
+            )}
+          </Box>
           <Box style={{ display: 'flex', flexDirection: 'row', marginBottom: '20px' }}>
             <Box style={{ display: 'flex', flex: 1, flexDirection: 'column', marginRight: '20px' }}>
               <InvoiceCompanyLogo logo={invoice.logo} onUploadImage={updateLogo} />
               <InvoiceSender from={invoice.sender} handleOpenDialog={onOpenDialogEditSender} />
             </Box>
             <Box style={{ display: 'flex', flex: 1, flexDirection: 'column', marginLeft: '20px' }}>
-              <InvoiceRecipient recipient={invoice.recipient} handleOpenDialog={onOpenDialogEditRecipient} />
-              <InvoiceInfo invoiceNumber={invoice.invoiceNumber} date={invoice.date} due={String(invoice.due)} />
+              <InvoiceRecipient recipient={invoice.recipient} documentType={documentType} handleOpenDialog={onOpenDialogEditRecipient} />
+              <InvoiceInfo invoiceNumber={invoice.invoiceNumber} date={invoice.date} due={String(invoice.due)} documentType={documentType} />
             </Box>
           </Box>
           <Box style={{ marginBottom: '16px' }}>
@@ -129,7 +151,7 @@ const InvoiceEditable: FC = () => {
           </Box>
 
           {/* Invoice Term & Conditions */}
-          <Box style={{ display: 'flex', flexDirection: 'row', width: '70%', marginBottom: '20px' }}>
+          <Box style={{ display: 'flex', flexDirection: 'row', width: '100%', marginBottom: '20px' }}>
             <InvoiceTermAndConditions terms={String(invoice.terms)} />
           </Box>
         </Container>

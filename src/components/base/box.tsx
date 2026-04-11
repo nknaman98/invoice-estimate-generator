@@ -17,10 +17,11 @@ interface Props {
   children?: ReactNode;
   style?: SxProps | PdfStyle;
   fixed?: boolean;
+  wrap?: boolean;
   onClick?: () => void;
 }
 
-const Box: FC<Props> = ({ style, children, fixed, onClick }) => {
+const Box: FC<Props> = ({ style, children, fixed, wrap, onClick }) => {
   const { editable, debug } = useGenerator();
 
   return editable ? (
@@ -28,7 +29,7 @@ const Box: FC<Props> = ({ style, children, fixed, onClick }) => {
       {children}
     </MuiBox>
   ) : (
-    <PDFView fixed={fixed} debug={false} style={style as PdfStyle}>
+    <PDFView fixed={fixed} wrap={wrap !== false} debug={false} style={style as PdfStyle}>
       {children}
     </PDFView>
   );

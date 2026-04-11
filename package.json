@@ -36,7 +36,8 @@
     "redux": "^4.1.2",
     "redux-persist": "^6.0.0",
     "stream-browserify": "^3.0.0",
-    "util": "^0.12.4"
+    "util": "^0.12.4",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@babel/core": "^7.17.9",
