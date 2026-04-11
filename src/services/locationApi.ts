@@ -7,7 +7,7 @@ export interface LocationPayload {
   location_name: string;
 }
 
-const BASE_URL = 'http://localhost:8000/api';
+const BASE_URL = (process.env.REACT_APP_API_URL || 'http://localhost:8000') + '/api';
 
 export const locationApi = {
   getAll: async (): Promise<Location[]> => {

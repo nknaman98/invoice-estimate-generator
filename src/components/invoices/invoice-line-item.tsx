@@ -19,11 +19,11 @@ import { Box, Typography, EditableText } from '@/components/base';
 // Hooks.
 import { useGenerator } from '@/hooks/useGenerator';
 import { useInvoice } from '@/hooks';
-import { useItems } from '@/hooks/useItems';
-import { useLocations } from '@/hooks/useLocations';
 
 // Interfaces
 import type { IInvoiceLineItem } from '@/interfaces/invoice';
+import type { Item } from '@/services/itemApi';
+import type { Location } from '@/services/locationApi';
 
 // Utils
 import { calculateAmount } from '@/utils/invoice';
@@ -44,6 +44,8 @@ interface Props {
   lastItem: boolean;
   onChange: (index: number, property: keyof IInvoiceLineItem, value: string) => void;
   dispatchAlert: (item: IInvoiceLineItem) => void;
+  masterItems?: Item[];
+  locations?: Location[];
 }
 
 /** Convert feet + inches to decimal feet */
@@ -108,11 +110,9 @@ const DimChip: FC<DimChipProps> = ({ value, onClick }) => {
   );
 };
 
-const InvoiceLineItem: FC<Props> = ({ item, index, lastItem, onChange, dispatchAlert }) => {
+const InvoiceLineItem: FC<Props> = ({ item, index, lastItem, onChange, dispatchAlert, masterItems = [], locations = [] }) => {
   const { editable } = useGenerator();
   const { remove, patchLineItem } = useInvoice();
-  const { items: masterItems } = useItems();
-  const { locations } = useLocations();
 
   // Popover state — one popover shared, tracks which field is open
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);

@@ -24,6 +24,8 @@ import InvoiceRecipient from '@/components/invoices/invoice-recipient';
 
 // Hooks.
 import { useGenerator } from '@/hooks/useGenerator';
+import { useItems } from '@/hooks/useItems';
+import { useLocations } from '@/hooks/useLocations';
 
 // Interfaces.
 import { IInvoiceLineItem, IInvoicePaymentInfo } from '@/interfaces/invoice';
@@ -36,6 +38,8 @@ const InvoiceEditable: FC = () => {
   const dispatch = useDispatch();
   const { editable } = useGenerator();
   const { invoice, handleChangeLineItem, updateLogo } = useInvoice();
+  const { items: masterItems } = useItems();
+  const { locations } = useLocations();
 
   const subTotal = useMemo(() => {
     let subTotal = 0;
@@ -106,6 +110,8 @@ const InvoiceEditable: FC = () => {
                   index={index}
                   item={item}
                   lastItem={invoice.items.length - 1 === index}
+                  masterItems={masterItems}
+                  locations={locations}
                 />
               ))}
 
